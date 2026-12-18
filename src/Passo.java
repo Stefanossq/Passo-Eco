@@ -8,6 +8,8 @@ import static java.lang.Math.*;
 public class Passo extends ApplicationAdapter {
     ShaderProgram shader;
     Mesh quad;
+    Texture sky,atlas;
+    Score score=new Score();
     Echo game=new Echo();
     Overlay ui;
     float angle,tilt,zoom,acc,camX,camZ,cy;
@@ -18,7 +20,7 @@ public class Passo extends ApplicationAdapter {
         film=args.length>0;
         var cfg=new Lwjgl3ApplicationConfiguration();
         cfg.setTitle("PASSO   /   ECO      WASD   Mover     Shift   Correr     Espaço   Pular     Mouse   Câmera     E   Gravar / Reproduzir");
-        cfg.setWindowedMode(1280,720);cfg.disableAudio(true);
+        cfg.setWindowedMode(1280,720);cfg.disableAudio(film);
         cfg.setOpenGLEmulation(Lwjgl3ApplicationConfiguration.GLEmulation.GL30,3,3);
         cfg.setInitialVisible(!film);cfg.useVsync(!film);cfg.setForegroundFPS(film?0:120);
         new Lwjgl3Application(new Passo(),cfg);
@@ -26,6 +28,10 @@ public class Passo extends ApplicationAdapter {
     public void create(){
         shader=new ShaderProgram("#version 330 core\nin vec3 a_position;void main(){gl_Position=vec4(a_position,1.);}",Gdx.files.internal("shape.frag").readString().replace("// WORLD",Gdx.files.internal("world.glsl").readString()));
         if(!shader.isCompiled())throw new IllegalStateException(shader.getLog());
+        sky=new Texture("sky.png");atlas=new Texture("atlas.png");
+        sky.setFilter(Texture.TextureFilter.Linear,Texture.TextureFilter.Linear);
+        atlas.setFilter(Texture.TextureFilter.Linear,Texture.TextureFilter.Linear);
+        if(!film)score.start();
         ui=new Overlay();reset(1);
         quad=new Mesh(true,3,0,VertexAttribute.Position());
         quad.setVertices(new float[]{-1,-1,0,3,-1,0,-1,3,0});
@@ -36,10 +42,11 @@ public class Passo extends ApplicationAdapter {
     boolean held(int key){return Gdx.input.isKeyPressed(key);}
     boolean tap(int key){return Gdx.input.isKeyJustPressed(key);}
     void reset(int stage){
-        game.start(stage);jump=false;angle=stage>3?0:.37f;tilt=stage>3?.285f:.226f;zoom=stage>3?7.35f:5.75f;camX=-.12f;camZ=1.6f;cy=.79f;acc=0;
+        game.start(stage);jump=false;angle=0;tilt=.266f;zoom=7.35f;camX=-.12f;camZ=1.6f;cy=.79f;acc=0;
     }
     void update(float dt){
         if(tap(ESCAPE))Gdx.app.exit();
+        if(tap(M))score.toggle();
         if(tap(R))reset(game.level);
         for(int n=1;n<=Course.LAST;n++)if(tap(NUM_0+n))reset(n);
         if(game.won&&tap(ENTER))reset(game.level%Course.LAST+1);
@@ -84,15 +91,24 @@ public class Passo extends ApplicationAdapter {
         Stride runner=game.hero;
         float len=zoom*(float)cos(tilt);
         shader.bind();
+        sky.bind(1);atlas.bind(2);Gdx.gl.glActiveTexture(GL20.GL_TEXTURE0);
+        shader.setUniformi("gardens",1);shader.setUniformi("panels",2);
+        shader.setUniformf("musicTime",score.beat(game.clock));
+        shader.setUniformf("ending",game.ending);
         game.bind(shader);
         shader.setUniformf("size",(float)w,(float)h);
         shader.setUniformf("aim",camX,cy,camZ);
         shader.setUniformf("eye",camX+len*(float)sin(angle),cy+zoom*(float)sin(tilt),camZ+len*(float)cos(angle));
+        if(game.ending>0){
+            float q=min(1,game.ending/3.5f);q=q*q*(3-2*q);
+            shader.setUniformf("aim",0,2.19f,-13.28f);
+            shader.setUniformf("eye",.45f*(1-q),2.30f,-7.25f-1.21f*q);
+        }
         shader.setUniformf("root",runner.x,runner.ground+runner.lift-11*game.fall*game.fall,runner.z);
         shader.setUniformf("dir",(float)cos(runner.heading),(float)sin(runner.heading));
         shader.setUniform3fv("J[0]",runner.joints,0,48);
         quad.render(shader,GL20.GL_TRIANGLES);
-        ui.draw(game);
+        if(game.ending==0||game.ending>4.45f)ui.draw(game);
         if(film){
             Pixmap p=Pixmap.createFromFrameBuffer(0,0,w,h);
             PixmapIO.writePNG(Gdx.files.local(String.format("../ecoFrames/%04d.png",frame)),p,1,true);
@@ -100,6 +116,5 @@ public class Passo extends ApplicationAdapter {
             if(++frame>=322){System.out.println("WIN "+game.won+" plate "+game.occupied()+" player "+runner.x+" "+runner.z);Gdx.app.exit();}
         }
     }
-    public void dispose(){ui.dispose();quad.dispose();shader.dispose();}
+    public void dispose(){score.dispose();sky.dispose();atlas.dispose();ui.dispose();quad.dispose();shader.dispose();}
 }
-

@@ -26,11 +26,15 @@ final class Overlay {
         g.setComposite(AlphaComposite.Clear);g.fillRect(0,0,1280,154);
         g.setComposite(AlphaComposite.SrcOver);
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
-        g.setColor(ink);label(g,"ECO    |    0"+e.level+" / 06",129,51,24);
+        boolean dark=e.level==2||e.level==6;
+        g.setColor(dark?new Color(22,24,58,176):new Color(255,251,240,195));
+        g.fillRoundRect(18,14,229,71,32,32);
+        if(!e.won)g.fillRoundRect(920,20,320,45,45,45);
+        g.setColor(dark?Color.WHITE:ink);label(g,"ECO    |    0"+e.level+" / 06",129,51,24);
         label(g,Course.names[e.level],136,75,16);
-        if(!e.won)label(g,"Q   Alinhar     R   Reiniciar",1114,49,16);
-        g.setColor(new Color(255,248,230,240));g.fillRoundRect(429,96,422,56,56,56);
-        g.setColor(ink);
+        if(!e.won)label(g,"M   Som     Q   Alinhar     R   Reiniciar",1080,49,16);
+        g.setColor(dark?new Color(21,26,61,230):new Color(255,248,230,240));g.fillRoundRect(429,96,422,56,56,56);
+        g.setColor(dark?Color.WHITE:ink);
         if(e.won||!(e.recording||e.active())){
             label(g,(e.won?"":"[ E ]   ")+e.route.hint(e),640,131,18);
         }else{
@@ -38,8 +42,12 @@ final class Overlay {
             int n=e.recording?e.count:e.play;
             float u=e.recording?n/720f:(n+1f)/e.count;
             g.setColor(new Color(214,205,189));g.fillRoundRect(459,135,279,5,5,5);
-            g.setColor(mint);g.fillRoundRect(459,135,(int)(279*u),5,5,5);
-            g.setColor(ink);label(g,e.recording?String.format(java.util.Locale.US,"%.1f s",n/120f):"[ E ]",785,143,14);
+            g.setColor(dark?new Color(105,246,208):mint);
+            for(int j=0;j<56*u;j++){
+                int a=3+(int)(7*Math.pow(Math.sin(j*.37+e.clock*4),4));
+                g.fillRoundRect(459+j*5,138-a/2,4,a,4,4);
+            }
+            g.setColor(dark?Color.WHITE:ink);label(g,e.recording?String.format(java.util.Locale.US,"%.1f s",n/120f):"[ E ]",785,143,14);
         }
         g.dispose();
         ByteBuffer buf=pix.getPixels();buf.clear();

@@ -9,12 +9,31 @@ final class Echo {
     boolean recording,won;
     float clock,bridge,fall,px=-2.65f,pz=1.14f;
     Course route;
-    Stride hero;
+    Stride hero,friend;
+    float ending;
+    void finale(float dt){
+        if(ending==0){
+            hero=runner();friend=runner();friend.phase=.5f;
+            hero.ground=friend.ground=1.05f;
+            hero.z=friend.z=-11.85f;
+        }
+        ending+=dt;
+        float d=.82f-.44f*min(1,ending/2.45f);
+        hero.x=-d;friend.x=d;
+        float speed=ending<2.55f?.51f:0;
+        hero.tick(dt,0,-1,speed,false);friend.tick(dt,0,-1,speed,false);
+        float k=min(1,ending/2);
+        for(Stride s:new Stride[]{hero,friend}){
+            int i=s==hero?9:15;
+            s.joints[i*3]+=(s==hero?1:-1)*k*.14f;
+            s.joints[i*3+1]+=k*.13f;
+        }
+    }
     Stride runner(){
         Stride s=new Stride();s.course=route;s.px=px;s.pz=pz;return s;
     }
     void start(int stage){
-        level=stage;route=new Course(stage);
+        ending=0;level=stage;route=new Course(stage);
         bridge=clock=fall=0;count=play=0;
         px=stage==2||stage==6?2.65f:-2.65f;
 
@@ -42,7 +61,7 @@ final class Echo {
     void tick(float dx,float dz,boolean fast,boolean jump){
         float dt=1f/120;
         clock+=dt;
-        if(won)return;
+        if(won){if(level==Course.LAST)finale(dt);return;}
         if(active()&&play<count-1)play++;
         if(active()&&route.amber(tape[play][0],tape[play][2],tape[play][1]))route.charged=true;
         boolean pressure=level<=3?occupied()||on(hero.x,hero.z,hero.ground+hero.lift)
@@ -77,6 +96,11 @@ final class Echo {
         shader.setUniformf("ghost",a[0],a[1],a[2]);
         shader.setUniformf("gdir",(float)cos(a[3]),(float)sin(a[3]));
         shader.setUniform3fv("G[0]",a,4,48);
+        if(ending>0){
+            shader.setUniformf("ghost",friend.x,friend.ground,friend.z);
+            shader.setUniformf("gdir",1f,0f);
+            shader.setUniform3fv("G[0]",friend.joints,0,48);
+        }
         shader.setUniformf("state",bridge,clock,active()?1:0,(float)level);
         shader.setUniformf("plate",px,pz);
         shader.setUniform3fv("slabs[0]",route.tiles,0,24);

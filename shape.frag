@@ -80,6 +80,9 @@ float ghostModel(vec3 p){
     float l=dot(n,local(normalize(vec3(.49,1.,.38))));
     c=mix(vec3(.48,.50,.65),vec3(.745,.756,.893),smoothstep(-.22,-.17,l));
     c+=vec3(.076,.068,.047)*smoothstep(.65,.91,l);
+    float rim=pow(1.-max(0.,dot(-r,n)),2.);
+    c+=vec3(.38,.26,.19)*rim;
+    if(state.w==2.)c=c*vec3(.77,.8,1.)+rim*vec3(.45,.6,.8);
     c=mix(vec3(.19,.18,.26),c,smoothstep(.055,.23,-dot(r,n)));
     t=k;best=1.;break;
    }
@@ -99,14 +102,24 @@ if(state.z>.5){
    best=min(best,d);
    if(d<.0013){
     float edge=clamp(best*170.,0.,1.);
-    float stripe=.5+.5*sin(p.y*216.-state.y*6.);
-    c=mix(c,vec3(.31,.935,.68),.54+.20*stripe);
+    float stripe=.5+.5*sin(p.y*182.-state.y*6.);
+    c=mix(c,vec3(.096,.91,.61),.75+.12*stripe);
+    vec2 ep=vec2(.003,0.);
+    vec3 gn=normalize(vec3(ghostModel(p+ep.xyy)-d,ghostModel(p+ep.yxy)-d,ghostModel(p+ep.yyx)-d));
+    c+=vec3(.5,.16,.33)*pow(1.-clamp(-dot(gn,r),0.,1.),2.);
     c+=vec3(.14,.081,.13)*smoothstep(0.,1.9,p.y);
     best=1.;break;
    }
    k+=d*.83;
   }
-  c=mix(vec3(.85,1.,.89),c,smoothstep(.008,.021,best));
+  c=mix(vec3(.83,1.,.89),c,smoothstep(.01,.021,best));
  }
 }
- c*=1.-.057*dot(uv,uv);pixel=vec4(c,1);}
+ if(ending>0.){
+   float q=smoothstep(.25,1.7,ending);
+   float light=abs(uv.y-.02-.043*sin(uv.x*17.+state.y*3.));
+   c+=mint*q*exp(-light*85.)*(1.-smoothstep(.02,.32,abs(uv.x)));
+   c=mix(c,vec3(1.,.93,.83),1.-smoothstep(0.,.48,ending));
+ }
+ if(ending==0.)c=flowers(c,rd,t);
+ c*=1.-.031*dot(uv,uv);pixel=vec4(c,1);}
