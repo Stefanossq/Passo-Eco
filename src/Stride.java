@@ -6,16 +6,10 @@ final class Stride {
     final float[] joints=new float[16*3];
     float x,z=5,heading,pace,phase,ground,lift,vy,clock,land,lean,bank;
     boolean flying;
-    static float bridge,px,pz;
-    static int level;
-    static boolean support(float x,float z){
-        if(z>=0||z<=-8)return true;
-        int i=(int)(-z);
-        if(level==2&&i==4||level==3&&(i==2||i==5))return false;
-        float center=level==3?(i<3?-.62f:i<6?.62f:0):0;
-        return bridge>(i*.09f+.25f)&&abs(x-center)<1.05f;
-    }
-    static float floorAt(float x,float z){
+    float px,pz;
+    Course course;
+    float floorAt(float x,float z){
+        if(course.amber(x,z,0)||course.relay(x,z))return .075f;
         if(z<=-9)return min(1.05f,.15f*(float)floor((-z-9)*2.5f));
         return abs(x-px)<.78f&&abs(z-pz)<.78f?.075f:0;
     }

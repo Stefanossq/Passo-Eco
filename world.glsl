@@ -1,3 +1,5 @@
+uniform vec3 slabs[8];
+uniform vec4 switches;
 uniform vec2 trail[15];
 const vec3 honey=vec3(1.,.72,.36), mint=vec3(.43,.96,.77);
 float box(vec3 p,vec3 b){vec3 q=abs(p)-b;return max(q.x,max(q.y,q.z));}
@@ -15,17 +17,32 @@ vec2 room(vec3 p){
   float arch=max(abs(gate(p)-1.79)-.226,abs(p.z+13.3)-.37);
   if(arch<dist){dist=arch;mat=3.;}
  }
+ if(state.w>3.5){
+   vec3 pillar=vec3(abs(p.x)-4.42,p.y,p.z+12.45);
+   float height=2.22+.28*(state.w-4.);
+   float spire=box(pillar-vec3(0.,height*.5,0.),vec3(.26,height*.5,.26));
+   if(spire<dist){dist=spire;mat=8.;}
+   float jewel=(dot(abs(pillar-vec3(0.,height+.62+.09*sin(state.y*2.),0.)),vec3(1.,.58,1.))-.224)*.62;
+   if(jewel<dist){dist=jewel;mat=9.;}
+ }
  float pad=box(p-vec3(plate.x,.035,plate.y),vec3(.78,.04,.78));
  if(pad<dist){dist=pad;mat=4.;}
  if(p.z<2.&&p.z> -10.){
   for(int j=0;j<8;j++){
   float i=float(j);
-  float u=smoothstep(i*.09,i*.09+.25,state.x);
-  float off=state.w>2.5?(i<3.?-.62:i<6.?.62:0.):0.;
-  bool gap=state.w==2.&&i==4.||state.w==3.&&(i==2.||i==5.);
-  float tile=box(p-vec3(off,-.101-4.8*(1.-u),-i-.5),vec3(1.05,.103,.484));
-  if(!gap&&u>.001&&tile<dist){dist=tile;mat=5.;}
+  vec3 slab=slabs[j];
+  float u=smoothstep(0.,1.,slab.z);
+  float tile=box(p-vec3(slab.x,-.101-4.8*(1.-u),-i-.5),vec3(slab.y,.103,.484));
+  if(slab.y>0.&&u>.001&&tile<dist){dist=tile;mat=5.;}
   }
+ }
+ if(switches.x>.5){
+   float a=box(p-vec3(0.,.035,1.55),vec3(.69,.04,.69));
+   if(a<dist){dist=a;mat=6.;}
+ }
+ if(abs(switches.y)>.5){
+   float a=box(p-vec3(switches.y*1.78,.035,-4.),vec3(.66,.04,.66));
+   if(a<dist){dist=a;mat=7.;}
  }
  return vec2(dist,mat);
 }
@@ -88,12 +105,28 @@ vec3 surface(vec3 p,float m,vec3 rd){
   c+=vec3(.52,.41,.16)*exp(-abs(d-1.62)*21.);
   if(d<1.64)c=vec3(1.45,1.27,.93);
  }
+ if(m==8.){
+  c=vec3(.95,.84,.73)*(.81+.16*n.z);
+  if(abs(abs(p.x)-4.42)<.033&&n.z>.5)c+=vec3(.44,.38,.19);
+ }
+ if(m==9.)c=mix(honey,mint,state.x)*(.95+.38*n.y+.22*n.x)+.23;
  if(m==4.){
   vec2 v=abs(p.xz-plate);
   float d=max(v.x,v.y);
   c=mix(vec3(.26,.66,.58),mint,.4+.23*sin(state.y*3.)+.32*state.x);
   if(abs(d-.694)<.021||abs(length(v)-.32)<.016)c=vec3(.94,1.,.95);
   if(d>.75)c*=.66;
+ }
+ if(m==6.||m==7.){
+  bool key=m==6.;
+  vec2 v=p.xz-(key?vec2(0.,1.55):vec2(switches.y*1.78,-4.));
+  float d=max(abs(v.x),abs(v.y));
+  float mark=key?abs(v.x)+abs(v.y):length(v)+.146*cos(5.*atan(v.x,v.y));
+  float activePad=key?switches.z:switches.w;
+  vec3 accent=key?vec3(1.,.58,.09):vec3(.57,.31,.97);
+  c=mix(accent,mint,activePad)*(.91+.09*sin(state.y*4.));
+  if(abs(d-.57)<.023||abs(mark-.36)<.045)c=vec3(1.);
+  if(activePad>.5&&mark<.36)c+=.28;
  }
  if(m==5.){
   if(n.y<.5)c=mix(vec3(.47,.52,.49),mint,step(.035,fract(p.z))*step(-.134,p.y));
@@ -133,6 +166,11 @@ void main(){
   if(t>37.||p.y< -5.)break;
  }
  if(!hit){c=sky(rd);t=80.;}
+ if(state.w>3.5){
+  vec3 tone=state.w==4.?vec3(1.06,.93,.88):state.w==5.?vec3(.81,.97,1.11):vec3(.91,.86,1.09);
+  c*=mix(vec3(1.),tone,hit?.73:1.);
+  if(!hit)c+=vec3(.02,.04,.08);
+ }
  float tg=(-12.92-eye.z)/rd.z;
  if(tg>0.&&tg<t+.09){
   vec3 s=eye+rd*tg;

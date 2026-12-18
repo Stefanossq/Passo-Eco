@@ -10,8 +10,8 @@ final class Overlay {
     final SpriteBatch batch=new SpriteBatch();
     final Color ink=new Color(42,39,56),mint=new Color(43,173,137);
     final Font bold=new Font("Segoe UI",Font.BOLD,22);
-    final BufferedImage img=new BufferedImage(1280,124,BufferedImage.TYPE_INT_ARGB);
-    final Pixmap pix=new Pixmap(1280,124,Pixmap.Format.RGBA8888);
+    final BufferedImage img=new BufferedImage(1280,154,BufferedImage.TYPE_INT_ARGB);
+    final Pixmap pix=new Pixmap(1280,154,Pixmap.Format.RGBA8888);
     final Texture tex=new Texture(pix);
     int last=-1;
     Overlay(){
@@ -23,25 +23,23 @@ final class Overlay {
     }
     void refresh(Echo e){
         Graphics2D g=img.createGraphics();
-        g.setComposite(AlphaComposite.Clear);g.fillRect(0,0,1280,124);
+        g.setComposite(AlphaComposite.Clear);g.fillRect(0,0,1280,154);
         g.setComposite(AlphaComposite.SrcOver);
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
-        g.setColor(ink);label(g,"ECO    |    0"+e.level+" / 03",129,51,24);
+        g.setColor(ink);label(g,"ECO    |    0"+e.level+" / 06",129,51,24);
+        label(g,Course.names[e.level],136,75,16);
         if(!e.won)label(g,"Q   Alinhar     R   Reiniciar",1114,49,16);
-        g.setColor(new Color(255,248,230,240));g.fillRoundRect(429,66,422,56,56,56);
-        g.setColor(ink);g.fillRoundRect(452,77,34,34,9,9);
-        g.setColor(Color.WHITE);label(g,e.won?"↵":"E",469,100,19);
+        g.setColor(new Color(255,248,230,240));g.fillRoundRect(429,96,422,56,56,56);
         g.setColor(ink);
-        if(e.won)label(g,e.level==3?"Fim da travessia   ·   Jogar de novo":"Travessia completa   ·   Próxima",667,101,18);
-        else if(!e.active()&&!e.recording)label(g,"Grave um caminho até a placa",666,101,19);
-        else {
+        if(e.won||!(e.recording||e.active())){
+            label(g,(e.won?"":"[ E ]   ")+e.route.hint(e),640,131,18);
+        }else{
+            label(g,e.route.hint(e),640,119,16);
             int n=e.recording?e.count:e.play;
-            float frac=e.recording?n/720f:(n+1f)/e.count;
-            for(int i=0;i<34;i++){
-                int h=(int)(5+17*Math.pow(Math.sin(i*.48+e.clock*4),4));
-                g.setColor(i<34*frac?mint:new Color(214,205,189));g.fillRoundRect(505+i*6,94-h/2,4,h,4,4);
-            }
-            g.setColor(ink);label(g,e.recording?String.format(java.util.Locale.US,"%.1f s",n/120f):e.occupied()?"Ativo":e.play+1<e.count?"Eco":"Regravar",775,101,17);
+            float u=e.recording?n/720f:(n+1f)/e.count;
+            g.setColor(new Color(214,205,189));g.fillRoundRect(459,135,279,5,5,5);
+            g.setColor(mint);g.fillRoundRect(459,135,(int)(279*u),5,5,5);
+            g.setColor(ink);label(g,e.recording?String.format(java.util.Locale.US,"%.1f s",n/120f):"[ E ]",785,143,14);
         }
         g.dispose();
         ByteBuffer buf=pix.getPixels();buf.clear();
@@ -54,8 +52,8 @@ final class Overlay {
         int key=(int)(e.clock*15)+e.level*100000+(e.won?1000000:0);
         if(last!=key){refresh(e);last=key;}
         batch.begin();
-        batch.draw(tex,0,660,1280,60,0,0,1280,60,false,false);
-        batch.draw(tex,0,24,1280,64,0,60,1280,64,false,false);
+        batch.draw(tex,0,630,1280,90,0,0,1280,90,false,false);
+        batch.draw(tex,0,24,1280,64,0,90,1280,64,false,false);
         batch.end();
     }
     void dispose(){tex.dispose();pix.dispose();batch.dispose();}

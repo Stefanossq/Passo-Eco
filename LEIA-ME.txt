@@ -18,7 +18,15 @@ R   reiniciar o desafio
 Esc   sair
 
 Cair durante a travessia mantém o eco. Uma nova gravação substitui a anterior. O progresso vale durante a sessão.
-Três desafios no mesmo cenário. Protótipo sem áudio. A sombra e a iluminação são estilizadas.
+Seis desafios no mesmo cenário. Protótipo sem áudio. A sombra e a iluminação são estilizadas.
 
 Código em src, shape.frag e world.glsl. Para recompilar com JDK 17 na pasta extraída
 javac -encoding UTF-8 --release 17 -cp lib.jar -d classes src/*.java
+
+## Fases 4 a 6
+
+Usa as teclas de 1 a 6 para abrir uma fase diretamente. Enter avança após a vitória. R reinicia a fase e Q alinha a câmera com a ponte.
+
+- 04 · Memória — Durante a gravação, pisa no losango dourado antes de parar no círculo verde. Encerra com E. Só a reprodução do trajeto carrega o losango.
+- 05 · Revezamento — Deixa o eco no círculo. Atravessa até a ilha e pisa na estrela violeta para erguer o trecho final.
+- 06 · Convergência — Combina as duas regras. Salta antes de cada vão e volta ao centro depois da estrela. Uma queda preserva o eco e a estrela ativada. Uma gravação nova limpa ambos.

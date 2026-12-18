@@ -36,19 +36,20 @@ public class Passo extends ApplicationAdapter {
     boolean held(int key){return Gdx.input.isKeyPressed(key);}
     boolean tap(int key){return Gdx.input.isKeyJustPressed(key);}
     void reset(int stage){
-        game.start(stage);angle=.37f;tilt=.226f;zoom=5.75f;camX=-.12f;camZ=1.6f;cy=.79f;acc=0;
+        game.start(stage);jump=false;angle=stage>3?0:.37f;tilt=stage>3?.285f:.226f;zoom=stage>3?7.35f:5.75f;camX=-.12f;camZ=1.6f;cy=.79f;acc=0;
     }
     void update(float dt){
         if(tap(ESCAPE))Gdx.app.exit();
         if(tap(R))reset(game.level);
-        if(game.won&&tap(ENTER))reset(game.level%3+1);
+        for(int n=1;n<=Course.LAST;n++)if(tap(NUM_0+n))reset(n);
+        if(game.won&&tap(ENTER))reset(game.level%Course.LAST+1);
         if(Gdx.input.isTouched()){
             angle-=Gdx.input.getDeltaX()*.006f;
             tilt=max(.065f,min(1.1f,tilt+Gdx.input.getDeltaY()*.005f));
         }
         if(tap(Input.Keys.E))game.toggle();
         if(tap(Q)){angle=0;tilt=.43f;zoom=5.95f;}
-        if(game.active()&&game.hero.z<1.6f&&!Gdx.input.isTouched()&&abs(angle)<.51f){
+        if(game.active()&&game.hero.z<1.6f&&!Gdx.input.isTouched()&&game.level<=3&&abs(angle)<.51f){
             angle*=exp(-6*dt);tilt+=(.43f-tilt)*(1-(float)exp(-5*dt));
         }
         jump|=tap(SPACE);
