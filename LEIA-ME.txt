@@ -1,0 +1,24 @@
+PASSO   /   ECO
+Windows x64 com OpenGL 3.3. Extraia tudo e abra Passo.cmd. Java incluído.
+
+Atravessa o vale com a ajuda de uma versão anterior de ti.
+1. Pressiona E na plataforma inicial. Caminha até a placa verde e para no centro dela.
+2. Pressiona E outra vez. Tu voltas ao início da gravação. O eco repete até seis segundos e mantém a última pose.
+3. Quando o eco ficar na placa e a ponte subir, usa Q para alinhar a câmera. Posiciona o personagem no centro da passagem, avança e cruza o arco.
+4. Enter avança após cada travessia. A segunda ponte tem um vão. A última tem dois. Salta pouco antes da borda.
+
+WASD   caminhar em relação à câmera
+Shift + WASD   correr
+Espaço   saltar
+Arrastar o mouse   girar a câmera
+Roda   zoom
+Q   alinhar câmera
+E   iniciar ou concluir gravação na plataforma inicial
+R   reiniciar o desafio
+Esc   sair
+
+Cair durante a travessia mantém o eco. Uma nova gravação substitui a anterior. O progresso vale durante a sessão.
+Três desafios no mesmo cenário. Protótipo sem áudio. A sombra e a iluminação são estilizadas.
+
+Código em src, shape.frag e world.glsl. Para recompilar com JDK 17 na pasta extraída
+javac -encoding UTF-8 --release 17 -cp lib.jar -d classes src/*.java

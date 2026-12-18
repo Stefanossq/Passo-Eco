@@ -1,0 +1,22 @@
+plugins {
+    id 'application'
+}
+repositories { mavenCentral() }
+dependencies {
+    implementation 'com.badlogicgames.gdx:gdx:1.14.2'
+    implementation 'com.badlogicgames.gdx:gdx-backend-lwjgl3:1.14.2'
+    runtimeOnly 'com.badlogicgames.gdx:gdx-platform:1.14.2:natives-desktop'
+}
+sourceSets.main.java.srcDirs = ['src']
+sourceSets.test.java {
+    srcDirs = ['.']
+    include 'EchoTest.java'
+}
+application { mainClass = 'Passo' }
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+tasks.register('echoTest', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'EchoTest'
+}
+check.dependsOn echoTest
